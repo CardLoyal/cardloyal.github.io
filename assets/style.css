@@ -83,6 +83,21 @@ h1 {
   transform: translateY(0);
 }
 
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.badges img {
+  display: block;
+  width: auto;
+  height: 64px;
+}
+
 .note {
   margin: 20px 0 0;
   color: var(--muted);
