@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.kopchan.cardloyal",
+      "sha256_cert_fingerprints": [
+        "F4:91:EE:CF:DD:B5:E2:69:55:97:32:37:F3:B6:8B:0A:55:51:77:82:F9:54:1F:CD:96:21:7F:A9:61:B7:C5:51",
+        "35:0C:64:18:2F:D4:C1:48:77:80:4B:2E:D5:C4:58:60:A3:BF:E2:08:1B:16:7D:48:7D:FF:9A:61:76:58:0F:E7"
+      ]
+    }
+  }
+]

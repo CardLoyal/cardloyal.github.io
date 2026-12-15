@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Импорт карт — CardLoyal</title>
+  <meta name="description" content="Откройте карты, которыми с вами поделились, в приложении CardLoyal.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="../assets/icon.svg" alt="" width="72" height="72">
+    <h1>Импорт карт</h1>
+    <p id="status" class="lead" aria-live="polite">Проверяем ссылку…</p>
+
+    <a id="open" class="button" href="cardloyal://">Открыть в CardLoyal</a>
+
+    <p class="note">
+      Если приложение не установлено, скачайте его и откройте ссылку ещё раз.
+    </p>
+
+    <nav class="links">
+      <a href="https://github.com/CardLoyal/CardLoyal/releases/latest">Скачать CardLoyal</a>
+      <a href="https://github.com/CardLoyal/CardLoyal">GitHub</a>
+    </nav>
+  </main>
+
+  <script>
+    (function () {
+      const status = document.getElementById('status');
+      const open = document.getElementById('open');
+      const params = new URLSearchParams(location.search);
+      const json = params.get('json');
+      let link = 'cardloyal://';
+
+      if (!json) {
+        status.textContent = 'В ссылке нет данных о картах.';
+        return;
+      }
+
+      link = 'cardloyal://import?json=' + encodeURIComponent(json);
+
+      try {
+        const data = JSON.parse(json);
+        const cards = Array.isArray(data) ? data : (data.cards || []);
+        status.textContent = cards.length === 1
+          ? 'В ссылке 1 карта.'
+          : (cards.length > 1 ? 'Карт в ссылке: ' + cards.length + '.' : 'Ссылка с картами готова.');
+      } catch (e) {
+        status.textContent = 'Ссылка с картами готова.';
+      }
+
+      open.href = link;
+      open.addEventListener('click', function (event) {
+        event.preventDefault();
+        location.href = link;
+      });
+    })();
+  </script>
+</body>
+</html>
