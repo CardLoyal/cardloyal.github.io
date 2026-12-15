@@ -28,28 +28,61 @@
   </main>
 
   <script>
-    (function () {
+    (async function () {
       const status = document.getElementById('status');
       const open = document.getElementById('open');
       const params = new URLSearchParams(location.search);
-      const json = params.get('json');
+      const payload = params.get('d') || params.get('data');
+      const legacyJson = params.get('json');
       let link = 'cardloyal://';
 
-      if (!json) {
-        status.textContent = 'В ссылке нет данных о картах.';
-        return;
+      function showCards(json) {
+        let cards = [];
+        try {
+          const data = JSON.parse(json);
+          cards = Array.isArray(data) ? data : (data.cards || []);
+        } catch (e) {
+          cards = [];
+        }
+        if (cards.length === 1) {
+          status.textContent = 'В ссылке 1 карта.';
+        } else if (cards.length > 1) {
+          status.textContent = 'Карт в ссылке: ' + cards.length + '.';
+        } else {
+          status.textContent = 'Ссылка с картами готова.';
+        }
       }
 
-      link = 'cardloyal://import?json=' + encodeURIComponent(json);
+      function base64urlToBytes(value) {
+        const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+        return Uint8Array.from(atob(padded), function (c) { return c.charCodeAt(0); });
+      }
 
-      try {
-        const data = JSON.parse(json);
-        const cards = Array.isArray(data) ? data : (data.cards || []);
-        status.textContent = cards.length === 1
-          ? 'В ссылке 1 карта.'
-          : (cards.length > 1 ? 'Карт в ссылке: ' + cards.length + '.' : 'Ссылка с картами готова.');
-      } catch (e) {
-        status.textContent = 'Ссылка с картами готова.';
+      async function inflate(value) {
+        if (!('DecompressionStream' in window)) {
+          throw new Error('DecompressionStream is not supported');
+        }
+        const stream = new Blob([base64urlToBytes(value)]).stream()
+          .pipeThrough(new DecompressionStream('deflate-raw'));
+        return await new Response(stream).text();
+      }
+
+      if (payload) {
+        try {
+          const json = await inflate(payload);
+          link = 'cardloyal://import?d=' + payload;
+          showCards(json);
+        } catch (e) {
+          status.textContent = 'Не удалось распаковать ссылку. Обновите браузер или приложение.';
+          return;
+        }
+      } else if (legacyJson) {
+        link = 'cardloyal://import?json=' + encodeURIComponent(legacyJson);
+        showCards(legacyJson);
+      } else {
+        status.textContent = 'В ссылке нет данных о картах.';
+        return;
       }
 
       open.href = link;

@@ -3,8 +3,10 @@
 Статическая страница для ссылок-приглашений CardLoyal.
 
 - `https://cardloyal.github.io/` — визитка и ссылки на приложение.
-- `https://cardloyal.github.io/import?json=…` — открывает карты, которыми поделились,
-  в приложении через `cardloyal://import?json=…`.
+- `https://cardloyal.github.io/import?d=…` — открывает карты, которыми поделились,
+  в приложении через `cardloyal://import?d=…`. `d` — сжатый deflate JSON в
+  base64url без `%`-кодировок. Старый `?json=<percent-encoded>` тоже
+  поддерживается.
 - `.well-known/assetlinks.json` — Digital Asset Links для Android App Links
   (`https://cardloyal.github.io` → `ru.kopchan.cardloyal`).
 
